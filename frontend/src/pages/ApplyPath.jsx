@@ -273,7 +273,7 @@ export default function ApplyPath() {
 
           <div className="locator-gate-controls">
             <label htmlFor="apply-scheme-search">{t("paths.gateSearchLabel")}</label>
-            <div className="modal-search-box" style={{ width: "100%", height: "42px", background: "#fff" }}>
+            <div className="modal-search-box gate-search-box">
               <Icon name="search" size={16} />
               <input
                 id="apply-scheme-search"
@@ -281,7 +281,6 @@ export default function ApplyPath() {
                 placeholder={t("paths.gateSearchPlaceholder")}
                 value={schemeSearch}
                 onChange={(e) => setSchemeSearch(e.target.value)}
-                style={{ width: "100%" }}
               />
             </div>
 
@@ -432,15 +431,13 @@ export default function ApplyPath() {
         </div>
       ) : (
         <div
-          className="path-grid"
-          style={{
-            gridTemplateColumns:
-              channels.length === 1
-                ? "minmax(300px, 540px)"
-                : channels.length === 2
-                  ? "repeat(2, 1fr)"
-                  : undefined,
-          }}
+          className={`path-grid ${
+            channels.length === 1
+              ? "path-grid-1"
+              : channels.length === 2
+                ? "path-grid-2"
+                : ""
+          }`}
         >
           {channels.map((ch) => {
             const isSarthiPicked =
@@ -491,7 +488,7 @@ export default function ApplyPath() {
                   ))}
                 </ul>
 
-                <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: "8px" }}>
+                <div className="path-card-actions">
                   {ch.externalUrl && (
                     <a
                       className="btn btn-primary"

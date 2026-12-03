@@ -32,6 +32,7 @@ export default function Layout({ children }) {
 
   const langPickerRef = useRef(null);
   const langSearchRef = useRef(null);
+  const headerRef = useRef(null);
   const debounceTimerRef = useRef(null);
   const lastElementRef = useRef(null);
   const activeHighlightRef = useRef(null);
@@ -59,6 +60,25 @@ export default function Layout({ children }) {
       synth.removeEventListener?.("voiceschanged", onVoicesChanged);
     };
   }, [speakLang]);
+
+  // Close mobile menu on outside click or Escape
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onPointerDown = (e) => {
+      if (headerRef.current && !headerRef.current.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
 
   // Close language picker on outside click or Escape
   useEffect(() => {
@@ -156,10 +176,11 @@ export default function Layout({ children }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [voiceGuideEnabled]);
 
-  // Cancel speech and clear highlight on route change
+  // Cancel speech, clear highlight, and close mobile menu on route change
   useEffect(() => {
     stopAllSpeech();
     lastElementRef.current = null;
+    setMenuOpen(false);
   }, [location.pathname]);
 
   // Global hover (mouseover), keyboard focus (focusin), and touch tap (touchend) reader
@@ -295,7 +316,7 @@ export default function Layout({ children }) {
       </div>
 
       {/* Single-Row Sticky Header */}
-      <header className="header">
+      <header className="header" ref={headerRef}>
         <div className="header-inner">
           <Link className="brand" to="/" onClick={() => setMenuOpen(false)} aria-label={t("nav.homeAria")}>
             <span className="brand-mark" aria-hidden="true">
@@ -326,9 +347,8 @@ export default function Layout({ children }) {
           {/* Actions: Voice Guide + Quick Stop + 23-Language Picker + Mobile Menu */}
           <div className="header-actions">
             <button
-              className={`voice-guide-btn ${voiceGuideEnabled ? "active" : ""} ${
-                !voiceInfo.available ? "voice-unavailable" : ""
-              }`}
+              className={`voice-guide-btn ${voiceGuideEnabled ? "active" : ""} ${!voiceInfo.available ? "voice-unavailable" : ""
+                }`}
               type="button"
               onClick={() => toggleVoiceGuide()}
               aria-pressed={voiceGuideEnabled}
@@ -364,7 +384,10 @@ export default function Layout({ children }) {
               <button
                 className="language-btn"
                 type="button"
-                onClick={() => setLangOpen((prev) => !prev)}
+                onClick={() => {
+                  setMenuOpen(false);
+                  setLangOpen((prev) => !prev);
+                }}
                 aria-haspopup="listbox"
                 aria-expanded={langOpen}
                 aria-label={t("nav.selectLangAria", {
@@ -427,7 +450,10 @@ export default function Layout({ children }) {
             <button
               className="menu-btn"
               type="button"
-              onClick={() => setMenuOpen(!menuOpen)}
+              onClick={() => {
+                setLangOpen(false);
+                setMenuOpen((prev) => !prev);
+              }}
               aria-label={menuOpen ? t("nav.closeMenu") : t("nav.openMenu")}
               aria-expanded={menuOpen}
             >

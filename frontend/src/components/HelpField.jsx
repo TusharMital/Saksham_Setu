@@ -90,10 +90,26 @@ export default function HelpField({
 
   return (
     <div ref={fieldRef} className={`field ${isValid ? "is-valid" : ""}`}>
-      <label className="field-label-text" htmlFor={name}>
-        <strong>{label}</strong>
-        {help && <small className="field-hint">({help.slice(0, 36)}...)</small>}
-      </label>
+      <div className="field-label-row">
+        <label className="field-label-text" htmlFor={name}>
+          <strong>{label}</strong>
+          {help && <small className="field-hint">({help.slice(0, 36)}...)</small>}
+        </label>
+
+        {/* Single click-only ? help button aligned beside label */}
+        {help && (
+          <button
+            type="button"
+            className={`tool-btn ${bubble ? "active" : ""}`}
+            onClick={handleHelpClick}
+            aria-expanded={bubble}
+            aria-label={t("form.showHelpFor", { label })}
+            title={t("form.toggleHelpTitle")}
+          >
+            <Icon name="help" size={17} />
+          </button>
+        )}
+      </div>
 
       <div className={`input-wrap ${error ? "has-error" : isValid ? "has-valid" : ""}`}>
         {boolean ? (
@@ -142,22 +158,6 @@ export default function HelpField({
           <span className="valid-tick-badge" title={t("form.validEntry")}>
             <Icon name="check" size={13} />
           </span>
-        )}
-
-        {/* Single click-only ? help button */}
-        {help && (
-          <div className="field-tools">
-            <button
-              type="button"
-              className={`tool-btn ${bubble ? "active" : ""}`}
-              onClick={handleHelpClick}
-              aria-expanded={bubble}
-              aria-label={t("form.showHelpFor", { label })}
-              title={t("form.toggleHelpTitle")}
-            >
-              <Icon name="help" size={17} />
-            </button>
-          </div>
         )}
       </div>
 
